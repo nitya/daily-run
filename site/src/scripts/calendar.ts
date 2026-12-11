@@ -304,7 +304,7 @@ addEventListener('popstate', (e) => {
   show(d, { dir: d > current ? 'next' : 'prev', announce: true });
 });
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest('input,textarea,select,.picker')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.closest('input,textarea,select,.picker'))) return;
   if (e.key === 'ArrowRight') step('next');
   else if (e.key === 'ArrowLeft') step('prev');
   else if (e.key.toLowerCase() === 't') todayBtn.click();

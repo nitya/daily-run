@@ -341,3 +341,28 @@ html:not(.js) .year { display: none; }
   .ghost { display: none; }
   .js .page.is-active::after { transition: none; }
 }
+
+/* Landscape screens (e.g. 16:9): fit the whole desk, year key and footer in one view. */
+@media (min-width: 1024px) and (min-aspect-ratio: 4/3) {
+  .shell { position: relative; padding-block: clamp(.75rem, 2.2vh, 1.75rem); }
+  .page-tools { position: absolute; inset-inline: 0; top: clamp(.75rem, 2.2vh, 1.75rem); margin: 0; pointer-events: none; }
+  .page-tools > * { pointer-events: auto; }
+  .wordmark { font-size: clamp(2.2rem, 6vh, 3.6rem); }
+  .tagline { margin-top: .35rem; font-size: clamp(.95rem, 2vh, 1.1rem); }
+  .controls { margin-top: clamp(.75rem, 2vh, 1.5rem); }
+  .calendar { margin-top: clamp(.75rem, 2.5vh, 2rem); }
+  .page__band { padding: clamp(1.6rem, 3.6vh, 2.4rem) 2rem clamp(.5rem, 1.2vh, .9rem); }
+  .page__month { font-size: clamp(1.2rem, 3vh, 1.75rem); }
+  .page__body { padding: clamp(1rem, 3vh, 2.25rem) 2rem; gap: 2rem; }
+  .page__daynum { font-size: clamp(4.5rem, 14vh, 9rem); }
+  .page__question { font-size: clamp(1.5rem, 4.4vh, 2.6rem); }
+  .page__teaser { margin-bottom: clamp(.6rem, 1.6vh, 1.2rem); font-size: clamp(.95rem, 2vh, 1.05rem); }
+  .page__cta { min-height: 44px; padding-block: .6rem; }
+  .qr { max-width: clamp(120px, 21vh, 180px); }
+  .empty { padding-block: clamp(2rem, 6vh, 4.5rem) clamp(1.5rem, 4vh, 4rem); }
+  .empty.is-cover::before { margin-bottom: clamp(1rem, 3vh, 2.5rem); padding-block: clamp(1.6rem, 3.6vh, 2.4rem) .6rem; font-size: clamp(2.6rem, 9vh, 6rem); }
+  .empty.is-cover h2 { font-size: clamp(1.8rem, 5vh, 3.6rem); }
+  .empty p { margin-bottom: clamp(.6rem, 1.6vh, 1.25rem); }
+  .year { margin-top: clamp(2.5rem, 5.5vh, 3.5rem); }
+  .footer { margin-top: clamp(.75rem, 2vh, 4rem); }
+}
