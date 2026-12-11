@@ -29,6 +29,12 @@ a { color: inherit; }
 
 /* Wordmark */
 .masthead { text-align: center; }
+/* Subtle fading rules frame the desk so the calendar takes center stage. */
+.masthead, .footer {
+  --rule: linear-gradient(90deg, transparent, var(--edge) 20% 80%, transparent);
+}
+.masthead { padding-bottom: clamp(1rem, 2.5vw, 1.5rem); background: var(--rule) bottom / 100% 1px no-repeat; }
+.footer { padding-top: 1rem; background: var(--rule) top / 100% 1px no-repeat; }
 .wordmark {
   margin: 0;
   font-family: var(--font-display);
@@ -351,6 +357,8 @@ html:not(.js) .year { display: none; }
   .page-tools > * { pointer-events: auto; }
   .wordmark { font-size: clamp(2.2rem, 6vh, 3.6rem); }
   .tagline { margin-top: .35rem; font-size: clamp(.95rem, 2vh, 1.1rem); }
+  .masthead { padding-bottom: clamp(.6rem, 1.6vh, 1.25rem); }
+  .footer { padding-top: clamp(.6rem, 1.4vh, 1rem); }
   .controls { margin-top: clamp(.75rem, 2vh, 1.5rem); }
   .calendar { margin-top: clamp(.75rem, 2.5vh, 2rem); }
   .page__band { padding: clamp(1.6rem, 3.6vh, 2.4rem) 2rem clamp(.5rem, 1.2vh, .9rem); }
