@@ -10,6 +10,7 @@
   --on-accent: #ffffff;
   --lavender: #9dc9e8;
   --edge: #cddbe7;
+  --divider: linear-gradient(90deg, transparent, var(--edge) 20% 80%, transparent);
   --code-tint: #e8f3fc;
   --dot: rgb(0 120 212 / .09);
   --ai-grad: linear-gradient(120deg, #0067b8, #0078d4);
@@ -59,5 +60,8 @@
 .theme-option:hover { background: var(--code-tint); }
 .theme-option:active { transform: scale(.96); }
 .theme-option:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.site-footer { padding-top: 1rem; background: var(--divider) top / 100% 1px no-repeat; color: var(--ink-soft); font-size: .9rem; }
+.site-footer a { color: inherit; font-weight: 600; text-underline-offset: .2em; }
+.site-footer a:hover { color: var(--ink); }
 @media(prefers-reduced-motion:reduce){.theme-option{transition:none}}
 html:not(.js) .theme-control { display: none; }

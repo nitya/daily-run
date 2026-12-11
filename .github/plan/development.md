@@ -31,6 +31,8 @@ Calendar content lives in `site/src/data/calendars/`. Source notebooks live unde
 `challenges/`; published HTML and social banners live in `site/public/`.
 Warm-up questions live in `site/src/data/calendars/warm-ups.json`; the publisher
 generates their recap placeholders under `site/public/warm-ups/`.
+The shared credit footer lives in `site/src/components/site-footer.html`.
+Regenerate the published pages after editing it.
 
 Notebook pages always show the dark banner, which is also used for sharing.
 Banner questions use at least two words per line. The renderer balances the
@@ -55,6 +57,9 @@ Set `"published": true` on an entry in the calendar JSON only when its detail
 content is ready. Omitted or false keeps the date unfilled and non-clickable in
 the month/year browser. Publication is independent of the entry date, so a
 preview can be opened before its scheduled date.
+
+The December 21 warm-up is enabled as a click-through test. Remove its
+`published` flag to hide it until the recap is ready.
 
 Calendar grid checks: `cd site && node --test tests/calendar-grid.test.ts`.
 

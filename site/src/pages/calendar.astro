@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import '../styles/calendar-browser.css';
 import Icon from '../components/Icon.astro';
-import Wordmark from '../components/Wordmark.astro';
+import Masthead from '../components/Masthead.astro';
+import siteFooter from '../components/site-footer.html?raw';
 import { loadCalendars, renderEntries } from '../lib/calendars';
 import { publishedPosts } from '../lib/calendar-grid';
 import { templateNames } from '../templates/registry';
@@ -30,19 +31,8 @@ const posts = [...publishedPosts(entries).values()].map(({ date, question, noteb
     <script is:inline defer src={`${base}analytics.js`}></script>
   </head>
   <body>
-    <div class="shell browse-shell">
-      <div class="page-tools">
-        <a class="calendar-shortcut" href={base} data-desk-link aria-label="Back to the daily run home" title="Back to the daily run"><Icon name="home" /></a>
-        <div class="theme-control" role="group" aria-label="Color theme">
-          <button type="button" class="theme-option" data-theme-option="light" aria-pressed="false" title="Light mode"><Icon name="sun" />Light</button>
-          <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false" title="Dark mode"><Icon name="moon" />Dark</button>
-          <button type="button" class="theme-option" data-theme-option="system" aria-pressed="true" title="Follow system theme"><Icon name="desktop" />Auto</button>
-        </div>
-      </div>
-      <header class="masthead">
-        <a class="masthead__home" href={base} data-desk-link aria-label="the daily run home"><Wordmark as="p" the /></a>
-        <p class="tagline">Build model habits. Gain token skills.</p>
-      </header>
+    <div class="shell">
+      <Masthead base={base} browse />
       <main class="browse" data-posts={JSON.stringify(posts)}>
         <header class="browse-heading">
           <h1>Browse the calendar</h1>
@@ -61,15 +51,18 @@ const posts = [...publishedPosts(entries).values()].map(({ date, question, noteb
             </div>
           </div>
         </div>
-        <p class="browse-legend" hidden data-browser-legend><span aria-hidden="true"></span> Filled dates open a published post. Outlined date is today.</p>
         <div class="browse-grid" aria-labelledby="period-title" data-browser-grid></div>
-        <p class="browse-empty" hidden data-browser-empty>No published posts in this period yet. Try another month or year.</p>
+        <div class="browse-meta">
+          <p class="browse-empty" hidden data-browser-empty>No published posts in this period yet. Try another month or year.</p>
+          <p class="browse-legend" hidden data-browser-legend><span aria-hidden="true"></span> Filled dates open a published post. Outlined date is today.</p>
+        </div>
         <section data-post-list>
           <h2>Published posts</h2>
           <ul>{posts.map((post) => <li><a href={post.notebookHref}>{post.date} · {post.question}</a></li>)}</ul>
           {posts.length === 0 && <p>No posts have been published yet.</p>}
         </section>
       </main>
+      <Fragment set:html={siteFooter} />
     </div>
     <script>
       import '../scripts/calendar-browser';

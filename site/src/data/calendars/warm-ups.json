@@ -11,7 +11,8 @@
       "teaser": "Start with a blank project in the MAI coding demo.",
       "technique": "Model Mondays · MAI Models",
       "bannerQuip": "From scratch? The model brought its own boilerplate.",
-      "notebook": "warm-up-01-mai"
+      "notebook": "warm-up-01-mai",
+      "published": true
     },
     {
       "id": "warm-up-02-cohere",

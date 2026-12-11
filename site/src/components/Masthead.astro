@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+
+interface Props { base: string; browse?: boolean }
+const { base, browse = false } = Astro.props;
+const themes = [
+  { value: 'light', icon: 'sun', label: 'Light', title: 'Light mode' },
+  { value: 'dark', icon: 'moon', label: 'Dark', title: 'Dark mode' },
+  { value: 'system', icon: 'desktop', label: 'Auto', title: 'Follow system theme' },
+] as const;
+---
+<div class="page-tools">
+  {browse ? (
+    <a class="calendar-shortcut" href={base} data-desk-link aria-label="Back to the daily run home" title="Back to the daily run"><Icon name="home" /></a>
+  ) : (
+    <a class="calendar-shortcut" href={`${base}calendar/`} data-calendar-browser aria-label="Browse published posts by month or year" title="Browse the calendar"><Icon name="calendar" /></a>
+  )}
+  <div class="theme-control" role="group" aria-label="Color theme">
+    {themes.map(({ value, icon, label, title }) => (
+      <button type="button" class="theme-option" data-theme-option={value}
+        data-track={browse ? undefined : 'select_theme'} data-track-theme={browse ? undefined : value}
+        aria-pressed={value === 'system' ? 'true' : 'false'} title={title}><Icon name={icon} /><span>{label}</span></button>
+    ))}
+  </div>
+</div>
+<header class="masthead">
+  {browse ? (
+    <a class="masthead__title" href={base} data-desk-link aria-label="the daily run home"><Wordmark as="p" the /></a>
+  ) : (
+    <div class="masthead__title"><Wordmark the /></div>
+  )}
+  <p class="tagline">Build model habits. Gain token skills.</p>
+</header>

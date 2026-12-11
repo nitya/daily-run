@@ -85,6 +85,16 @@ class BannerTests(unittest.TestCase):
         self.assertEqual(shortcut["aria-label"], "Browse published posts by month or year")
         self.assertNotIn("Run it yourself", source)
 
+    def test_notebooks_and_warm_ups_have_one_site_footer(self):
+        for warm_up in (False, True):
+            with self.subTest(warm_up=warm_up):
+                source = page("A question", "", "", "/daily-run/", "test", "", warm_up=warm_up)
+                tags = Tags(source).tags
+                self.assertEqual([a.get("class") for t, a in tags if t == "footer"], ["site-footer"])
+                self.assertIn("Built with ❤️ by", source)
+                self.assertTrue(any(t == "a" and a.get("href") == "https://www.linkedin.com/in/nityan/" for t, a in tags))
+                self.assertEqual("Run it yourself" in source, not warm_up)
+
 
 class NotebookExportTests(unittest.TestCase):
     def test_saved_output_label_only_appears_for_cells_with_outputs(self):

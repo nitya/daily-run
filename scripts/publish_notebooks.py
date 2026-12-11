@@ -25,6 +25,7 @@ OUT = SITE / "public" / "notebooks"
 BASE = "/daily-run/"
 REPO = "https://github.com/nitya/daily-run"
 ORIGIN = "https://nitya.github.io"
+SITE_FOOTER = (SITE / "src/components/site-footer.html").read_text(encoding="utf-8").strip()
 
 SECRET_PATTERNS = [re.compile(p) for p in (r"AZURE_AI_API_KEY\s*=\s*\S{8,}", r"api[-_]?key[\"']?\s*[:=]\s*[\"'][A-Za-z0-9]{20,}", r"sk-[A-Za-z0-9]{20,}")]
 
@@ -54,10 +55,10 @@ def page(title: str, description: str, body: str, back: str, slug: str, banner_a
     calendar_href = f"{BASE}calendar/"
     if urlsplit(back).query:
         calendar_href += f"?{urlsplit(back).query}"
-    footer = "" if warm_up else f"""<footer><h2>Run it yourself</h2><ol>
+    instructions = "" if warm_up else f"""<section class="run-instructions"><h2>Run it yourself</h2><ol>
 <li>Fork <a href="{REPO}">nitya/daily-run</a> and open it locally or in a codespace.</li>
 <li>Copy <code>.env.example</code> to <code>.env</code> and set your Foundry endpoint, API key and model deployment. Model calls use pay-as-you-go billing.</li>
-<li>Open this challenge's notebook, run all cells, then make the <b>Your turn</b> cell your own.</li></ol></footer>
+<li>Open this challenge's notebook, run all cells, then make the <b>Your turn</b> cell your own.</li></ol></section>
 """
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,8 +86,9 @@ def page(title: str, description: str, body: str, back: str, slug: str, banner_a
 <button type="button" class="theme-option" data-theme-option="dark" data-track="select_theme" data-track-theme="dark" aria-pressed="false" title="Dark mode"><svg class="icon" aria-hidden="true"><use href="{BASE}icons.svg#moon"/></svg>Dark</button>
 <button type="button" class="theme-option" data-theme-option="system" data-track="select_theme" data-track-theme="system" aria-pressed="true" title="Follow system theme"><svg class="icon" aria-hidden="true"><use href="{BASE}icons.svg#desktop"/></svg>Auto</button>
 </div></header>
-<main><img class="solution-banner" src="{escape(banner)}" width="1200" height="630" alt="{escape(banner_alt)}">{body}</main>
-{footer}</div></body></html>"""
+<main><img class="solution-banner" src="{escape(banner)}" width="1200" height="630" alt="{escape(banner_alt)}">{body}
+{instructions}</main>
+{SITE_FOOTER}</div></body></html>"""
 
 
 def calendar_entries() -> dict[str, dict]:
