@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from functools import cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -21,14 +22,43 @@ def font(size: int, *, display: bool = False):
     return ImageFont.load_default(size=size)
 
 
-def wrap(draw, text, face, width):
-    lines = []
-    for word in text.split():
-        if lines and draw.textlength(f"{lines[-1]} {word}", font=face) <= width:
-            lines[-1] += f" {word}"
-        else:
-            lines.append(word)
-    return lines
+def wrap_question(draw, question, face, width, max_lines):
+    words = question.split()
+
+    @cache
+    def fit(start, remaining):
+        if start == len(words):
+            return (0, 0, ())
+        if not remaining:
+            return None
+
+        # Prefer fewer lines, then balance their widths.
+        best = None
+        for end in range(start + 2, len(words) + 1):
+            line = " ".join(words[start:end])
+            length = draw.textlength(line, font=face)
+            if length > width:
+                break
+            tail = fit(end, remaining - 1)
+            if tail is not None:
+                count, slack, lines = tail
+                candidate = (count + 1, slack + (width - length) ** 2, (line, *lines))
+                if best is None or candidate[:2] < best[:2]:
+                    best = candidate
+        return best
+
+    result = fit(0, max_lines) if words else None
+    return result[2] if result else None
+
+
+def layout_question(draw, question):
+    for size in range(56, 31, -1):
+        face = font(size, display=True)
+        line_height = size + 10
+        lines = wrap_question(draw, question, face, width=780, max_lines=235 // line_height)
+        if lines is not None:
+            return face, line_height, lines
+    raise ValueError(f"Shorten or rephrase the banner question to fit at least two words per line: {question!r}")
 
 
 def render_banner(entry: dict, run: int, target: Path, *, dark: bool = False) -> None:
@@ -60,17 +90,17 @@ def render_banner(entry: dict, run: int, target: Path, *, dark: bool = False) ->
     while draw.textlength(technique, font=font(technique_size)) > 780:
         technique_size -= 1
     draw.text((330, 220), technique, font=font(technique_size), fill=accent)
-    size = 56
-    while True:
-        face = font(size, display=True)
-        lines = wrap(draw, entry["question"], face, 780)
-        if len(lines) * (size + 10) <= 235:
-            break
-        size -= 1
+    face, line_height, lines = layout_question(draw, entry["question"])
     for i, line in enumerate(lines):
-        draw.text((326, 264 + i * (size + 10)), line, font=face, fill=ink)
+        draw.text((326, 264 + i * line_height), line, font=face, fill=ink)
     draw.line((62, 521, 1138, 521), fill=edge, width=2)
     draw.text((62, 547), "your daily run", font=font(27, display=True), fill=ink)
-    draw.text((659, 552), "One question. One notebook. Every day.", font=font(22), fill=soft)
+    quip = entry.get("bannerQuip")
+    quip_face = font(22)
+    if not isinstance(quip, str) or not quip.strip() or len(quip.splitlines()) != 1:
+        raise ValueError(f"{entry['question']!r} needs a single-line bannerQuip")
+    if draw.textlength(quip, font=quip_face) > 840:
+        raise ValueError(f"Shorten the banner quip to keep it on one line: {quip!r}")
+    draw.text((1138, 552), quip, font=quip_face, fill=soft, anchor="ra")
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target, optimize=True)

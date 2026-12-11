@@ -17,9 +17,6 @@
     document.querySelectorAll('[data-theme-option]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.themeOption === preference));
     });
-    document.querySelectorAll('[data-theme-image]').forEach(source => {
-      source.media = dark ? 'all' : 'not all';
-    });
   }
   apply();
   system.addEventListener('change', apply);

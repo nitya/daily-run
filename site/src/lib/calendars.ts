@@ -6,6 +6,7 @@ export interface Entry {
   question: string;
   teaser: string;
   technique: string;
+  bannerQuip: string;
   notebook: string;
 }
 export interface Calendar {
@@ -41,7 +42,7 @@ export function validateCalendar(file: string, data: unknown, templates: string[
   const dates = new Set<string>();
   for (const [i, e] of cal.entries.entries()) {
     const where = `entries[${i}]`;
-    for (const key of ['id', 'date', 'question', 'teaser', 'technique', 'notebook'] as const) {
+    for (const key of ['id', 'date', 'question', 'teaser', 'technique', 'bannerQuip', 'notebook'] as const) {
       if (typeof e[key] !== 'string' || !e[key].trim()) fail(file, `${where} missing "${key}"`);
     }
     if (!ISO.test(e.date) || Number.isNaN(Date.parse(`${e.date}T00:00:00Z`)) ||

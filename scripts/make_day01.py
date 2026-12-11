@@ -26,7 +26,16 @@ for s in sentences:
     print(f"{len(s.split()):>3} words  ←  {s}")"""),
 md("""## 2 · Build a tokenizer (with a real vocabulary)
 We'll load **o200k_base**, a real 200k-token vocabulary used by recent OpenAI models, and implement **byte-pair encoding (BPE)** ourselves in about 20 lines.
-The idea: start from raw bytes, then repeatedly merge the adjacent pair that the vocabulary ranks highest, until no merge applies."""),
+The idea: start from raw bytes, then repeatedly merge the adjacent pair that the vocabulary ranks highest, until no merge applies.
+
+<figure class="notebook-figure">
+<ol class="token-flow">
+<li><strong>Input text</strong> <code>hello world</code></li>
+<li><strong>Token pieces</strong> <code>hello</code> <code>·world</code></li>
+<li><strong>Token IDs</strong> <code>24912</code> <code>2375</code></li>
+</ol>
+<figcaption>One input becomes two tokens. The dot shows the leading space in the second token.</figcaption>
+</figure>"""),
 code("""import base64, re, sys, urllib.request
 from pathlib import Path
 

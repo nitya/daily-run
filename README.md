@@ -46,6 +46,17 @@ npm run build
 Calendar content lives in `site/src/data/calendars/`. Source notebooks live under
 `challenges/`; published HTML and social banners live in `site/public/`.
 
+Notebook pages always show the dark banner, which is also used for sharing.
+Banner questions use at least two words per line. The renderer balances the
+lines and reduces the type size if needed. If the question still doesn't fit at
+32 px, shorten or rephrase it before publishing. Give each calendar entry a
+short `bannerQuip`: an original joke or brainy one-liner related to that day's
+question.
+
+Give each notebook post one explanatory visual (a diagram, chart, or annotated
+example). Add a second only if it explains something different. Place visuals
+near the relevant text and give them a caption or useful alt text.
+
 To run a notebook interactively, install Jupyter, IPython, and the OpenAI Python
 SDK in your Python environment. Copy `.env.example` to `.env` and set your existing
 Foundry endpoint, API key, and model deployment name. Keep `.env` private.

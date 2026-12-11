@@ -10,6 +10,7 @@
       "question": "How does tokenization work?",
       "teaser": "Count, color and break tokens until spelling and arithmetic stop being mysterious.",
       "technique": "Tokenizer awareness",
+      "bannerQuip": "My tokenizer has a good vocabulary. Just in pieces.",
       "notebook": "day-01-tokenization"
     },
     {
@@ -18,6 +19,7 @@
       "question": "Can AI design a sweater?",
       "teaser": "Turn a cozy description into a knit-ready pixel pattern with structured outputs.",
       "technique": "Structured outputs",
+      "bannerQuip": "Knit happens. That's why we use a pattern.",
       "notebook": "day-02-sweater"
     },
     {
@@ -26,6 +28,7 @@
       "question": "Why does the same prompt give different answers?",
       "teaser": "Turn the temperature dial and watch the model's dice roll in real time.",
       "technique": "Sampling controls",
+      "bannerQuip": "I asked for a hot take. The model turned up the temperature.",
       "notebook": "day-03-sampling"
     }
   ]

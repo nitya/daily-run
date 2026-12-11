@@ -3,10 +3,11 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from PIL import Image
+from nbformat import v4
+from PIL import Image, ImageDraw, ImageFont
 
-from publish_notebooks import page
-from social_banner import render_banner
+from publish_notebooks import notebook_exporter, page
+from social_banner import layout_question, render_banner, wrap_question
 
 
 class Tags(HTMLParser):
@@ -20,7 +21,28 @@ class Tags(HTMLParser):
 
 
 class BannerTests(unittest.TestCase):
-    def test_share_metadata_and_theme_sources(self):
+    def test_title_rebalances_a_trailing_single_word(self):
+        draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        face = ImageFont.load_default(size=56)
+        width = draw.textlength("How does tokenization", font=face)
+        lines = wrap_question(draw, "How does tokenization work?", face, width, max_lines=3)
+        self.assertEqual(lines, ("How does", "tokenization work?"))
+
+    def test_three_word_title_stays_together_when_it_needs_to_shrink(self):
+        draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        question = "Why tokenize electroencephalograms?"
+        face, line_height, lines = layout_question(draw, question)
+        self.assertEqual(lines, (question,))
+        self.assertLess(line_height, 66)
+        self.assertLessEqual(draw.textlength(question, font=face), 780)
+
+    def test_title_that_cannot_fit_needs_rewording(self):
+        draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        for question in ("Tokenization?", f"What is {'x' * 100}?"):
+            with self.subTest(question=question), self.assertRaisesRegex(ValueError, "Shorten or rephrase"):
+                layout_question(draw, question)
+
+    def test_dark_banner_is_used_on_page_and_in_share_metadata(self):
         title = 'Can a model explain "A & B"?'
         tags = Tags(page(title, "Build & debug", "", "/daily-run/", "test", title)).tags
         meta = {a.get("property", a.get("name")): a.get("content") for t, a in tags if t == "meta"}
@@ -28,11 +50,18 @@ class BannerTests(unittest.TestCase):
         self.assertEqual(meta["twitter:card"], "summary_large_image")
         self.assertEqual(meta["og:image"], "https://nitya.github.io/daily-run/social/test-dark.png")
         self.assertEqual(meta["twitter:image"], meta["og:image"])
-        self.assertTrue(any(t == "source" and a.get("srcset") == "/daily-run/social/test-dark.png" for t, a in tags))
-        self.assertTrue(any(t == "img" and a.get("alt") == title for t, a in tags))
+        banner = next(a for t, a in tags if t == "img" and a.get("class") == "solution-banner")
+        self.assertEqual(banner["src"], "/daily-run/social/test-dark.png")
+        self.assertEqual(banner["alt"], title)
+        self.assertFalse(any(t == "source" for t, _ in tags))
 
     def test_light_and_dark_images_have_social_dimensions_and_distinct_surfaces(self):
-        entry = {"date": "2027-01-03", "question": "Why does the same prompt give different answers?", "technique": "Sampling controls"}
+        entry = {
+            "date": "2027-01-03",
+            "question": "Why does the same prompt give different answers?",
+            "technique": "Sampling controls",
+            "bannerQuip": "I asked for a hot take. The model turned up the temperature.",
+        }
         with tempfile.TemporaryDirectory() as folder:
             colors = []
             for dark in (False, True):
@@ -43,6 +72,18 @@ class BannerTests(unittest.TestCase):
                     self.assertEqual(image.mode, "RGB")
                     colors.append(image.getpixel((40, 500)))
             self.assertNotEqual(*colors)
+
+
+class NotebookExportTests(unittest.TestCase):
+    def test_saved_output_label_only_appears_for_cells_with_outputs(self):
+            notebook = v4.new_notebook(cells=[
+                v4.new_code_cell("print('saved')", outputs=[v4.new_output("stream", name="stdout", text="saved\n")]),
+                v4.new_code_cell("print('not run yet')"),
+            ])
+            body, _ = notebook_exporter().from_notebook_node(notebook)
+            tags = Tags(body).tags
+            self.assertEqual(sum(a.get("class") == "notebook-output-label" for _, a in tags), 1)
+            self.assertTrue(any(a.get("class") == "output_wrapper" for _, a in tags))
 
 
 if __name__ == "__main__":
