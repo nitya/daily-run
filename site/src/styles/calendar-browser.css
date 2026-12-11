@@ -1,0 +1,37 @@
+.browse-shell { width: min(1120px, 100% - 2rem); }
+.browse [hidden] { display: none; }
+.masthead__home { color: inherit; text-decoration: none; display: inline-block; border-radius: 12px; }
+.masthead__home:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+.browse-heading { margin: 1.25rem 0 2rem; text-align: center; }
+.browse-heading h1 { margin: .25rem 0; font-size: clamp(1.3rem, 3.5vw, 1.9rem); line-height: 1.15; letter-spacing: -.03em; }
+.browse-heading p { color: var(--ink-soft); margin: .5rem 0; }
+.browse-toolbar, .browse-navigation, .browse-actions, .browse-zoom { display: flex; align-items: center; gap: .5rem; }
+.browse-toolbar { flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+.browse-navigation h2 { min-width: 10rem; text-align: center; font-size: 1.15rem; margin: 0; font-variant-numeric: tabular-nums; }
+.browse-navigation .btn { padding: .6rem; width: 44px; }
+.browse-zoom { padding: 3px; border: 1px solid var(--edge); border-radius: 16px; }
+.browse-zoom .btn { border: 0; box-shadow: none; background: transparent; }
+.browse-zoom [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.browse-legend { display: flex; align-items: center; gap: .6rem; color: var(--ink-soft); font-size: .85rem; margin: 1.5rem 0 1rem; }
+.browse-legend span { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); flex-shrink: 0; }
+.browse-grid { max-width: 700px; margin-inline: auto; }
+.browse-grid.is-year { max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.browse-month { background: var(--paper); border: 1px solid var(--edge); border-radius: 18px; padding: 1rem; min-width: 0; }
+.browse-month h3 { margin: 0 0 .4rem; }
+.browse-month-title { font: 650 1rem var(--font-sans); color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: .5rem; min-height: 44px; width: 100%; text-align: left; cursor: pointer; }
+.browse-month-title:hover { background: var(--code-tint); color: var(--accent); }
+.browse-month table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.browse-month th { font-size: .75rem; color: var(--ink-soft); font-weight: 500; padding: .35rem 0; }
+.browse-month td { padding: 0; vertical-align: top; }
+.browse-day { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 9px; background: color-mix(in srgb, var(--edge) 25%, var(--paper)); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.browse-day.is-published { background: var(--accent); color: var(--on-accent); font-weight: 750; text-decoration: none; }
+.browse-day.is-published:hover { background: var(--accent-deep); text-decoration: underline; }
+.browse-day[aria-current="date"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.browse-day.is-published[aria-current="date"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.browse-empty { color: var(--ink-soft); text-align: center; margin: 1.5rem 0; }
+@media (max-width: 900px) { .browse-grid.is-year { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .browse-grid.is-year { grid-template-columns: 1fr; }
+  .browse-month { padding: .5rem; }
+  .browse-toolbar { justify-content: center; }
+}

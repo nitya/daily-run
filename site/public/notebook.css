@@ -12,6 +12,7 @@ a { color: var(--accent); }
 .wrap { width: min(860px, 100% - 2rem); margin-inline: auto; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem 0; border-bottom: 1px solid var(--edge); }
 .top .theme-control { margin: 0; }
+.brand-nav { display: flex; align-items: center; gap: .75rem; }
 .mark { font: 700 1.5rem/1 var(--font-sans); text-decoration: none; color: var(--ink); }
 .mark b { background: var(--ai-grad); color: white; border-radius: .16em; padding: 0 .08em .04em; margin: 0 .03em; }
 .mark span { margin-left: .2em; font-weight: 400; color: var(--accent); }

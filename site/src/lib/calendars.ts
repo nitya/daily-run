@@ -8,6 +8,7 @@ export interface Entry {
   technique: string;
   bannerQuip: string;
   notebook: string;
+  published?: boolean;
 }
 export interface Calendar {
   slug: string;
@@ -17,6 +18,7 @@ export interface Calendar {
   entries: Entry[];
 }
 export interface RenderedEntry extends Entry {
+  warmUp: boolean;
   notebookHref: string;
   notebookUrl: string;
   qrSvg: string;
@@ -50,6 +52,9 @@ export function validateCalendar(file: string, data: unknown, templates: string[
       fail(file, `${where} invalid date "${e.date}"`);
     }
     if (!SLUG.test(e.notebook)) fail(file, `${where} invalid notebook slug "${e.notebook}"`);
+    if (e.published !== undefined && typeof e.published !== 'boolean') {
+      fail(file, `${where} "published" must be a boolean`);
+    }
     if (ids.has(e.id)) fail(file, `duplicate id "${e.id}"`);
     if (dates.has(e.date)) fail(file, `duplicate date "${e.date}"`);
     ids.add(e.id);
@@ -73,9 +78,10 @@ export function loadCalendars(templates: string[]): Calendar[] {
 
 export async function renderEntries(cal: Calendar, site: string, base: string): Promise<RenderedEntry[]> {
   const root = base.endsWith('/') ? base : `${base}/`;
+  const warmUp = cal.slug === 'warm-ups';
   return Promise.all(
     cal.entries.map(async (e) => {
-      const notebookHref = `${root}notebooks/${e.notebook}.html`;
+      const notebookHref = `${root}${warmUp ? 'warm-ups' : 'notebooks'}/${e.notebook}.html`;
       const notebookUrl = new URL(notebookHref, site).href;
       const qrSvg = await QRCode.toString(notebookUrl, {
         type: 'svg',
@@ -83,7 +89,7 @@ export async function renderEntries(cal: Calendar, site: string, base: string): 
         errorCorrectionLevel: 'M',
         color: { dark: '#000000ff', light: '#0000' },
       });
-      return { ...e, notebookHref, notebookUrl, qrSvg };
+      return { ...e, warmUp, notebookHref, notebookUrl, qrSvg };
     }),
   );
 }

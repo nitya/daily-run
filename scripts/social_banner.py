@@ -80,7 +80,10 @@ def render_banner(entry: dict, run: int, target: Path, *, dark: bool = False) ->
         draw.rounded_rectangle((x, 35, x + 10, 88), radius=5, fill="#9291b0")
         draw.line((x + 3, 39, x + 3, 83), fill="white", width=2)
     draw.text((58, 106), day.strftime("%B %Y"), font=font(33, display=True), fill="#17212b")
-    draw.text((969, 114), f"RUN #{run:02}", font=font(23), fill="#17212b")
+    if entry.get("warm_up"):
+        draw.text((1066, 114), f"WARM-UP #{run:02}", font=font(23), fill="#17212b", anchor="ra")
+    else:
+        draw.text((969, 114), f"RUN #{run:02}", font=font(23), fill="#17212b")
     for x in range(26, 1175, 15):
         draw.line((x, 179, x + 8, 179), fill="#485768", width=2)
     draw.text((80, 259), str(day.day), font=font(166, display=True), fill=accent)

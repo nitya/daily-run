@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import '../styles/calendar-browser.css';
+import Icon from '../components/Icon.astro';
+import Wordmark from '../components/Wordmark.astro';
+import { loadCalendars, renderEntries } from '../lib/calendars';
+import { publishedPosts } from '../lib/calendar-grid';
+import { templateNames } from '../templates/registry';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const site = String(Astro.site ?? 'https://nitya.github.io');
+const entries = (await Promise.all(
+  loadCalendars(templateNames).map((cal) => renderEntries(cal, site, base)),
+)).flat();
+const posts = [...publishedPosts(entries).values()].map(({ date, question, notebookHref }) => ({
+  date, question, notebookHref, published: true,
+})).sort((a, b) => a.date.localeCompare(b.date));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse the calendar · your daily run</title>
+    <meta name="description" content="Explore published daily-run posts by month or year." />
+    <link rel="canonical" href={new URL(`${base}calendar/`, site).href} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="stylesheet" href={`${base}theme.css`} />
+    <script is:inline src={`${base}theme.js`}></script>
+    <script is:inline defer src={`${base}analytics.js`}></script>
+  </head>
+  <body>
+    <div class="shell browse-shell">
+      <div class="page-tools">
+        <a class="calendar-shortcut" href={base} data-desk-link aria-label="Back to your daily run home" title="Back to your daily run"><Icon name="home" /></a>
+        <div class="theme-control" role="group" aria-label="Color theme">
+          <button type="button" class="theme-option" data-theme-option="light" aria-pressed="false" title="Light mode"><Icon name="sun" />Light</button>
+          <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false" title="Dark mode"><Icon name="moon" />Dark</button>
+          <button type="button" class="theme-option" data-theme-option="system" aria-pressed="true" title="Follow system theme"><Icon name="desktop" />Auto</button>
+        </div>
+      </div>
+      <header class="masthead">
+        <a class="masthead__home" href={base} data-desk-link aria-label="your daily run home"><Wordmark as="p" your /></a>
+        <p class="tagline">Build model habits. Gain token skills.</p>
+      </header>
+      <main class="browse" data-posts={JSON.stringify(posts)}>
+        <header class="browse-heading">
+          <h1>Browse the calendar</h1>
+        </header>
+        <div class="browse-toolbar" hidden data-browser-controls>
+          <div class="browse-navigation">
+            <button type="button" class="btn" data-period="-1" aria-label="Previous month"><Icon name="chevron-left" /></button>
+            <h2 id="period-title" aria-live="polite"></h2>
+            <button type="button" class="btn" data-period="1" aria-label="Next month"><Icon name="chevron-right" /></button>
+          </div>
+          <div class="browse-actions">
+            <button type="button" class="btn" data-today>Today</button>
+            <div class="browse-zoom" role="group" aria-label="Calendar zoom">
+              <button type="button" class="btn" data-view="month" aria-pressed="true" title="Zoom in to a month">Month</button>
+              <button type="button" class="btn" data-view="year" aria-pressed="false" title="Zoom out to a year">Year</button>
+            </div>
+          </div>
+        </div>
+        <p class="browse-legend" hidden data-browser-legend><span aria-hidden="true"></span> Filled dates open a published post. Outlined date is today.</p>
+        <div class="browse-grid" aria-labelledby="period-title" data-browser-grid></div>
+        <p class="browse-empty" hidden data-browser-empty>No published posts in this period yet. Try another month or year.</p>
+        <section data-post-list>
+          <h2>Published posts</h2>
+          <ul>{posts.map((post) => <li><a href={post.notebookHref}>{post.date} · {post.question}</a></li>)}</ul>
+          {posts.length === 0 && <p>No posts have been published yet.</p>}
+        </section>
+      </main>
+    </div>
+    <script>
+      import '../scripts/calendar-browser';
+    </script>
+  </body>
+</html>

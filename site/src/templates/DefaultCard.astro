@@ -19,7 +19,7 @@ const headingId = `q-${entry.id}`;
 <article class="page" data-entry data-date={entry.date} data-label={`${longDate}: ${entry.question}`} aria-labelledby={headingId}>
   <header class="page__band">
     <span class="page__month">{month} <span class="page__year">{year}</span></span>
-    <span class="page__run">run #{String(index + 1).padStart(2, '0')}</span>
+    <span class="page__run">{entry.warmUp ? 'warm-up' : 'run'} #{String(index + 1).padStart(2, '0')}</span>
   </header>
   <div class="page__body">
     <time class="page__date" datetime={entry.date}>
@@ -31,11 +31,11 @@ const headingId = `q-${entry.id}`;
       <p class="page__technique">{entry.technique}</p>
       <h2 class="page__question" id={headingId}>{entry.question}</h2>
       <p class="page__teaser">{entry.teaser}</p>
-      <a class="page__cta" href={entry.notebookHref} data-track="open_notebook" data-track-day={entry.date}>Open the notebook <Icon name="arrow-right" /></a>
+      <a class="page__cta" href={entry.notebookHref} data-track={entry.warmUp ? 'open_warm_up' : 'open_notebook'} data-track-day={entry.date}>{entry.warmUp ? 'Tell me more' : 'Open the notebook'} <Icon name="arrow-right" /></a>
     </div>
     <figure class="page__qr">
-      <div class="qr" role="img" aria-label={`QR code that opens the notebook for: ${entry.question}`} set:html={entry.qrSvg} />
-      <figcaption>Scan to run it</figcaption>
+      <div class="qr" role="img" aria-label={`QR code that opens the ${entry.warmUp ? 'warm-up' : 'notebook'} for: ${entry.question}`} set:html={entry.qrSvg} />
+      <figcaption>{entry.warmUp ? 'Scan for the warm-up' : 'Scan to run it'}</figcaption>
     </figure>
   </div>
 </article>

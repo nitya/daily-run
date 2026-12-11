@@ -73,6 +73,18 @@ class BannerTests(unittest.TestCase):
                     colors.append(image.getpixel((40, 500)))
             self.assertNotEqual(*colors)
 
+    def test_warm_up_uses_its_own_canonical_url_without_notebook_instructions(self):
+        source = page("Can a model build an app?", "MAI", "", "/daily-run/?d=2026-12-21",
+                      "warm-up-01-mai", "MAI banner", warm_up=True)
+        tags = Tags(source).tags
+        canonical = next(a["href"] for t, a in tags if t == "link" and a.get("rel") == "canonical")
+        self.assertEqual(canonical, "https://nitya.github.io/daily-run/warm-ups/warm-up-01-mai.html")
+        self.assertTrue(any(t == "a" and a.get("href") == "/daily-run/?d=2026-12-21" for t, a in tags))
+        shortcut = next(a for t, a in tags if t == "a" and a.get("class") == "calendar-shortcut")
+        self.assertEqual(shortcut["href"], "/daily-run/calendar/?d=2026-12-21")
+        self.assertEqual(shortcut["aria-label"], "Browse published posts by month or year")
+        self.assertNotIn("Run it yourself", source)
+
 
 class NotebookExportTests(unittest.TestCase):
     def test_saved_output_label_only_appears_for_cells_with_outputs(self):

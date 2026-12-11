@@ -5,9 +5,13 @@ import Icon from '../components/Icon.astro';
 import { loadCalendars, renderEntries } from '../lib/calendars';
 import { templates, templateNames } from '../templates/registry';
 
-const calendar = loadCalendars(templateNames).find((c) => c.slug === 'trial')!;
+const calendars = loadCalendars(templateNames);
+const calendar = calendars.find((c) => c.slug === 'trial')!;
+const warmUpCalendar = calendars.find((c) => c.slug === 'warm-ups')!;
 const site = String(Astro.site ?? 'https://nitya.github.io');
-const entries = await renderEntries(calendar, site, import.meta.env.BASE_URL);
+const [entries, warmUps] = await Promise.all(
+  [calendar, warmUpCalendar].map((c) => renderEntries(c, site, import.meta.env.BASE_URL)),
+);
 const Card = templates[calendar.template as keyof typeof templates];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const first = entries[0].date;
@@ -18,7 +22,7 @@ const last = entries[entries.length - 1].date;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>your daily run · be a model learner</title>
+    <title>your daily run · build model habits. gain token skills</title>
     <meta name="description" content={calendar.description} />
     <meta name="theme-color" content="#f5f8fc" />
     <link rel="stylesheet" href={`${base}theme.css`} />
@@ -32,14 +36,17 @@ const last = entries[entries.length - 1].date;
   </head>
   <body>
     <div class="shell">
+      <div class="page-tools">
+      <a class="calendar-shortcut" href={`${base}calendar/`} data-calendar-browser aria-label="Browse published posts by month or year" title="Browse the calendar"><Icon name="calendar" /></a>
       <div class="theme-control" role="group" aria-label="Color theme">
         <button type="button" class="theme-option" data-theme-option="light" data-track="select_theme" data-track-theme="light" aria-pressed="false" title="Light mode"><Icon name="sun" /><span>Light</span></button>
         <button type="button" class="theme-option" data-theme-option="dark" data-track="select_theme" data-track-theme="dark" aria-pressed="false" title="Dark mode"><Icon name="moon" /><span>Dark</span></button>
         <button type="button" class="theme-option" data-theme-option="system" data-track="select_theme" data-track-theme="system" aria-pressed="true" title="Follow system theme"><Icon name="desktop" /><span>Auto</span></button>
       </div>
+      </div>
       <header class="masthead">
         <Wordmark your />
-        <p class="tagline">Be a model learner. Build the habit.</p>
+        <p class="tagline">Build model habits. Gain token skills.</p>
       </header>
 
       <main>
@@ -71,13 +78,15 @@ const last = entries[entries.length - 1].date;
           <div class="board" aria-hidden="true"></div>
           <div class="coil" aria-hidden="true">{Array.from({ length: 16 }, () => <span />)}</div>
           <div class="stack">
-        <div class="stage" data-stage>
+        <div class="stage" data-stage data-run-start={first}>
+          {warmUps.map((entry, index) => <Card entry={entry} index={index} />)}
           {entries.map((entry, index) => <Card entry={entry} index={index} />)}
           <section class="empty" data-empty aria-labelledby="empty-title">
             <p class="empty__kicker" data-empty-kicker hidden>Day one drops January 1, 2027</p>
             <h2 id="empty-title" tabindex="-1" data-empty-title>No run scheduled</h2>
             <p data-empty-text>Nothing is cooking for <span data-empty-date></span> yet.</p>
             <button class="btn btn--today" type="button" data-jump>Jump to the nearest run</button>
+            <p data-warm-up-link hidden><a href={`${base}?d=${warmUps[0].date}`}>Preview the Model Mondays warm-ups</a></p>
           </section>
         </div>
           </div>

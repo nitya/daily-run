@@ -1,0 +1,107 @@
+{
+  "slug": "warm-ups",
+  "title": "Warm-ups for your daily run",
+  "description": "11 Model Mondays replays before your daily run begins.",
+  "template": "default",
+  "entries": [
+    {
+      "id": "warm-up-01-mai",
+      "date": "2026-12-21",
+      "question": "Can a coding model build an app from scratch?",
+      "teaser": "Start with a blank project in the MAI coding demo.",
+      "technique": "Model Mondays · MAI Models",
+      "bannerQuip": "From scratch? The model brought its own boilerplate.",
+      "notebook": "warm-up-01-mai"
+    },
+    {
+      "id": "warm-up-02-cohere",
+      "date": "2026-12-22",
+      "question": "Can reranking rescue a bad search?",
+      "teaser": "See what changes when a second model sorts the search results.",
+      "technique": "Model Mondays · Cohere",
+      "bannerQuip": "Second opinions make first-rate search results.",
+      "notebook": "warm-up-02-cohere"
+    },
+    {
+      "id": "warm-up-03-router",
+      "date": "2026-12-23",
+      "question": "Should every prompt go to the same model?",
+      "teaser": "Explore what happens when the request, not the app, determines the model.",
+      "technique": "Model Mondays · Model Router",
+      "bannerQuip": "Some prompts prefer the scenic route.",
+      "notebook": "warm-up-03-router"
+    },
+    {
+      "id": "warm-up-04-research",
+      "date": "2026-12-24",
+      "question": "How do you take a research model for a test drive?",
+      "teaser": "Go from browsing the Foundry Labs catalog to trying a research model.",
+      "technique": "Model Mondays · From Research to Reality",
+      "bannerQuip": "Take it for a spin before you take it to production.",
+      "notebook": "warm-up-04-research"
+    },
+    {
+      "id": "warm-up-05-claude",
+      "date": "2026-12-25",
+      "question": "What tools does a field technician’s agent actually need?",
+      "teaser": "Use the field technician demo to think about which tools belong in an agent.",
+      "technique": "Model Mondays · Claude",
+      "bannerQuip": "A tool call is not a license to bring the whole toolbox.",
+      "notebook": "warm-up-05-claude"
+    },
+    {
+      "id": "warm-up-06-azure-openai",
+      "date": "2026-12-26",
+      "question": "When is a smaller model enough for your agent?",
+      "teaser": "Compare model options before choosing one for your workload.",
+      "technique": "Model Mondays · Azure OpenAI",
+      "bannerQuip": "Not every prompt needs a heavyweight.",
+      "notebook": "warm-up-06-azure-openai"
+    },
+    {
+      "id": "warm-up-07-mistral",
+      "date": "2026-12-27",
+      "question": "Can your agent read a messy PDF without losing the table?",
+      "teaser": "Look beyond plain text and consider what document structure your agent needs.",
+      "technique": "Model Mondays · Mistral OCR",
+      "bannerQuip": "Read between the lines. Keep the columns.",
+      "notebook": "warm-up-07-mistral"
+    },
+    {
+      "id": "warm-up-08-fine-tuning",
+      "date": "2026-12-28",
+      "question": "What examples would you use to teach a model your task?",
+      "teaser": "Look at the examples behind a tuning workflow.",
+      "technique": "Model Mondays · Fine-Tuned Models",
+      "bannerQuip": "Show, don't just tell. The model is taking notes.",
+      "notebook": "warm-up-08-fine-tuning"
+    },
+    {
+      "id": "warm-up-09-speech",
+      "date": "2026-12-29",
+      "question": "Does a voice agent need separate models for hearing and speaking?",
+      "teaser": "Compare the ways a voice agent can turn listening into a reply.",
+      "technique": "Model Mondays · Speech Models",
+      "bannerQuip": "Good voice agents know when to listen.",
+      "notebook": "warm-up-09-speech"
+    },
+    {
+      "id": "warm-up-10-hugging-face",
+      "date": "2026-12-30",
+      "question": "How do you get an open model from the catalog into a running agent?",
+      "teaser": "Follow an open model from discovery to real-time inference.",
+      "technique": "Model Mondays · Hugging Face",
+      "bannerQuip": "A model card is not a boarding pass.",
+      "notebook": "warm-up-10-hugging-face"
+    },
+    {
+      "id": "warm-up-11-open-models",
+      "date": "2026-12-31",
+      "question": "What changes when you deploy your own model weights?",
+      "teaser": "Explore what it means to bring your own weights to deployment.",
+      "technique": "Model Mondays · Open Models",
+      "bannerQuip": "Bring your own weights. The warm-up is almost over.",
+      "notebook": "warm-up-11-open-models"
+    }
+  ]
+}

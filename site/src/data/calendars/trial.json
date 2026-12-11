@@ -1,7 +1,7 @@
 {
   "slug": "trial",
   "title": "daily-run · trial week",
-  "description": "Make every day count. Build model habits, one run at a time.",
+  "description": "Build model habits. Gain token skills.",
   "template": "default",
   "entries": [
     {
@@ -11,7 +11,8 @@
       "teaser": "Count, color and break tokens until spelling and arithmetic stop being mysterious.",
       "technique": "Tokenizer awareness",
       "bannerQuip": "My tokenizer has a good vocabulary. Just in pieces.",
-      "notebook": "day-01-tokenization"
+      "notebook": "day-01-tokenization",
+      "published": true
     },
     {
       "id": "day-02-sweater",

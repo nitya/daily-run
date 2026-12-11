@@ -9,6 +9,7 @@ const cards = [...stage.querySelectorAll<HTMLElement>('[data-entry]')].sort((a, 
   a.dataset.date!.localeCompare(b.dataset.date!),
 );
 const dates = cards.map((c) => c.dataset.date!);
+const runStart = stage.dataset.runStart!;
 const empty = stage.querySelector<HTMLElement>('[data-empty]')!;
 const prevBtn = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const nextBtn = document.querySelector<HTMLButtonElement>('[data-next]')!;
@@ -225,6 +226,10 @@ function show(iso: string, opts: { push?: boolean; dir?: 'next' | 'prev'; announ
   if (outgoing) outgoing.style.transform = '';
   outgoing?.classList.remove('is-active');
   current = iso;
+  const browserLink = document.querySelector<HTMLAnchorElement>('[data-calendar-browser]')!;
+  const browserUrl = new URL(browserLink.href);
+  browserUrl.searchParams.set('d', iso);
+  browserLink.href = browserUrl.href;
   picker.value = iso;
   updateYear(iso);
   const card = cards.find((c) => c.dataset.date === iso);
@@ -233,8 +238,8 @@ function show(iso: string, opts: { push?: boolean; dir?: 'next' | 'prev'; announ
     card.classList.add('is-active');
     label = card.dataset.label!;
   } else {
-    const prelaunch = iso < dates[0];
-    const near = prelaunch ? dates[0] : nearest(iso);
+    const prelaunch = iso < runStart;
+    const near = prelaunch ? runStart : nearest(iso);
     const jump = empty.querySelector<HTMLButtonElement>('[data-jump]')!;
     const title = empty.querySelector<HTMLElement>('[data-empty-title]')!;
     const text = empty.querySelector<HTMLElement>('[data-empty-text]')!;
@@ -242,11 +247,12 @@ function show(iso: string, opts: { push?: boolean; dir?: 'next' | 'prev'; announ
     jump.dataset.target = near;
     empty.classList.toggle('is-cover', prelaunch);
     kicker.hidden = !prelaunch;
+    empty.querySelector<HTMLElement>('[data-warm-up-link]')!.hidden = !prelaunch;
     if (prelaunch) {
-      const days = Math.round((Date.parse(dates[0]) - Date.parse(iso)) / 864e5);
-      kicker.textContent = `Day one drops ${fmtLong(dates[0])}`;
+      const days = Math.round((Date.parse(runStart) - Date.parse(iso)) / 864e5);
+      kicker.textContent = `Day one drops ${fmtLong(runStart)}`;
       title.textContent = days === 1 ? 'Starts tomorrow.' : `${days} days to go.`;
-      text.textContent = 'Make every day count. Build model habits, one run at a time.';
+      text.textContent = 'Build model habits. Gain token skills.';
       jump.textContent = 'Peek at day one';
       label = `${title.textContent} ${kicker.textContent}`;
     } else {
