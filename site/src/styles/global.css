@@ -315,6 +315,8 @@ html:not(.js) .year { display: none; }
 @media (max-width: 520px) { .year__copy { text-align: center; } }
 
 .footer { margin-top: 4rem; color: var(--ink-soft); font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.footer a { color: inherit; font-weight: 600; text-underline-offset: .2em; }
+.footer a:hover { color: var(--ink); }
 .footer kbd { font-family: var(--font-mono); border: 1px solid var(--edge); border-radius: 6px; padding: 0 .35rem; background: var(--paper); }
 
 .js .stage > .is-active { animation: settle .5s cubic-bezier(.2, .9, .2, 1) both; }

@@ -15,7 +15,6 @@ const [entries, warmUps] = await Promise.all(
 const Card = templates[calendar.template as keyof typeof templates];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const first = entries[0].date;
-const last = entries[entries.length - 1].date;
 ---
 <!doctype html>
 <html lang="en">
@@ -112,7 +111,7 @@ const last = entries[entries.length - 1].date;
       </main>
 
       <footer class="footer">
-        <span>{calendar.title} · {first} → {last}</span>
+        <span>daily-run · Built with ❤️ by <a href="https://www.linkedin.com/in/nityan/" target="_blank" rel="noopener">Nitya Narasimhan</a></span>
         <span><kbd>←</kbd> <kbd>→</kbd> to browse · <kbd>T</kbd> for today</span>
       </footer>
     </div>
