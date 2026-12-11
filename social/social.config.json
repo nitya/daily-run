@@ -1,0 +1,16 @@
+{
+  "$schema": "../../my-skills/skills/social-video-posts/schemas/config.schema.json",
+  "title": "daily-run · social posts",
+  "language": "en-US",
+  "repo": "..",
+  "link": "",
+  "theme": "microsoft-foundry",
+  "footer": "DAILY-RUN",
+  "notice": "From our saved run. Results vary.",
+  "render": {
+    "fps": 30,
+    "layout": "both",
+    "jobs": 3
+  },
+  "hooks": []
+}

@@ -1,0 +1,6 @@
+---
+interface Props { name: 'arrow-left' | 'arrow-right' | 'calendar' | 'sun' | 'moon' | 'desktop' | 'chevron-left' | 'chevron-right' | 'chevron-down' }
+const { name } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<svg class="icon" aria-hidden="true" focusable="false"><use href={`${base}icons.svg#${name}`} /></svg>

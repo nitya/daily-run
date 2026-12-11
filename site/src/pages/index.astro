@@ -1,0 +1,114 @@
+---
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+import Icon from '../components/Icon.astro';
+import { loadCalendars, renderEntries } from '../lib/calendars';
+import { templates, templateNames } from '../templates/registry';
+
+const calendar = loadCalendars(templateNames).find((c) => c.slug === 'trial')!;
+const site = String(Astro.site ?? 'https://nitya.github.io');
+const entries = await renderEntries(calendar, site, import.meta.env.BASE_URL);
+const Card = templates[calendar.template as keyof typeof templates];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const first = entries[0].date;
+const last = entries[entries.length - 1].date;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>your daily run · be a model learner</title>
+    <meta name="description" content={calendar.description} />
+    <meta name="theme-color" content="#f5f8fc" />
+    <link rel="stylesheet" href={`${base}theme.css`} />
+    <script is:inline src={`${base}theme.js`}></script>
+    <script is:inline defer src={`${base}analytics.js`}></script>
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="canonical" href={new URL(base, site).href} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="theme-control" role="group" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-option="light" data-track="select_theme" data-track-theme="light" aria-pressed="false" title="Light mode"><Icon name="sun" /><span>Light</span></button>
+        <button type="button" class="theme-option" data-theme-option="dark" data-track="select_theme" data-track-theme="dark" aria-pressed="false" title="Dark mode"><Icon name="moon" /><span>Dark</span></button>
+        <button type="button" class="theme-option" data-theme-option="system" data-track="select_theme" data-track-theme="system" aria-pressed="true" title="Follow system theme"><Icon name="desktop" /><span>Auto</span></button>
+      </div>
+      <header class="masthead">
+        <Wordmark your />
+        <p class="tagline">Be a model learner. Build the habit.</p>
+      </header>
+
+      <main>
+        <nav class="controls" aria-label="Calendar">
+          <button class="btn btn--prev" type="button" data-prev><Icon name="arrow-left" /> Previous</button>
+          <div class="controls__center">
+            <div class="picker" data-picker>
+              <button class="btn picker__btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="day-picker" data-picker-btn>
+                <span class="visually-hidden">Choose a date, current: </span><span data-picker-label>Pick a date</span>
+                <Icon name="chevron-down" />
+              </button>
+              <div class="picker__pop" id="day-picker" role="dialog" aria-modal="false" aria-labelledby="picker-title" hidden data-picker-pop>
+                <div class="picker__head">
+                  <button class="picker__nav" type="button" data-picker-month="-1" aria-label="Previous month"><Icon name="chevron-left" /></button>
+                  <h2 class="picker__title" id="picker-title" aria-live="polite" data-picker-title></h2>
+                  <button class="picker__nav" type="button" data-picker-month="1" aria-label="Next month"><Icon name="chevron-right" /></button>
+                </div>
+                <div class="picker__grid" role="grid" aria-labelledby="picker-title" data-picker-grid></div>
+                <p class="picker__legend"><span class="picker__dot" aria-hidden="true"></span> Run available</p>
+              </div>
+            </div>
+            <button class="btn btn--today" type="button" data-today><Icon name="calendar" /> Today</button>
+          </div>
+          <button class="btn btn--next" type="button" data-next>Next <Icon name="arrow-right" /></button>
+        </nav>
+
+        <div class="calendar" data-calendar>
+         <div class="desk">
+          <div class="board" aria-hidden="true"></div>
+          <div class="coil" aria-hidden="true">{Array.from({ length: 16 }, () => <span />)}</div>
+          <div class="stack">
+        <div class="stage" data-stage>
+          {entries.map((entry, index) => <Card entry={entry} index={index} />)}
+          <section class="empty" data-empty aria-labelledby="empty-title">
+            <p class="empty__kicker" data-empty-kicker hidden>Day one drops January 1, 2027</p>
+            <h2 id="empty-title" tabindex="-1" data-empty-title>No run scheduled</h2>
+            <p data-empty-text>Nothing is cooking for <span data-empty-date></span> yet.</p>
+            <button class="btn btn--today" type="button" data-jump>Jump to the nearest run</button>
+          </section>
+        </div>
+          </div>
+         </div>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-live></p>
+
+        <section class="year" aria-labelledby="year-title" data-year>
+          <div class="year__copy">
+            <p class="year__label">Year in weeks</p>
+            <h2 class="year__title" id="year-title"><span class="year__pct" data-year-pct>100</span>% of <span data-year-num>2027</span> left</h2>
+            <p class="year__sub" data-year-sub>Every square is a week.</p>
+          </div>
+          <div class="year__grid" role="meter" aria-valuemin="0" aria-valuemax="100" aria-labelledby="year-title" data-year-grid>
+            {[0, 1, 2, 3].map((q) => (
+              <div class="year__row" data-q={q}>
+                <span class="year__q" aria-hidden="true">Q{q + 1}</span>
+                {Array.from({ length: q === 3 ? 14 : 13 }, (_, i) => <span class="year__wk" data-week={q * 13 + i} />)}
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>{calendar.title} · {first} → {last}</span>
+        <span><kbd>←</kbd> <kbd>→</kbd> to browse · <kbd>T</kbd> for today</span>
+      </footer>
+    </div>
+    <script>
+      import '../scripts/calendar.ts';
+    </script>
+  </body>
+</html>

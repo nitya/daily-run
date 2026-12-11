@@ -1,0 +1,17 @@
+{
+  "name": "daily-run-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/generate-icons.mjs && node scripts/generate-analytics.mjs && astro dev",
+    "build": "node scripts/generate-icons.mjs && node scripts/generate-analytics.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "^7.0.0",
+    "@types/qrcode": "^1.5.6",
+    "astro": "^7.4.14",
+    "qrcode": "^1.5.4",
+    "typescript": "^7.0.2"
+  }
+}

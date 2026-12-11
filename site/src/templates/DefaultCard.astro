@@ -1,0 +1,41 @@
+---
+import type { RenderedEntry } from '../lib/calendars';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  entry: RenderedEntry;
+  index: number;
+}
+const { entry, index } = Astro.props;
+const d = new Date(`${entry.date}T12:00:00Z`);
+const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(d);
+const weekday = fmt({ weekday: 'long' });
+const dayNum = fmt({ day: 'numeric' });
+const month = fmt({ month: 'long' });
+const year = fmt({ year: 'numeric' });
+const longDate = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const headingId = `q-${entry.id}`;
+---
+<article class="page" data-entry data-date={entry.date} data-label={`${longDate}: ${entry.question}`} aria-labelledby={headingId}>
+  <header class="page__band">
+    <span class="page__month">{month} <span class="page__year">{year}</span></span>
+    <span class="page__run">run #{String(index + 1).padStart(2, '0')}</span>
+  </header>
+  <div class="page__body">
+    <time class="page__date" datetime={entry.date}>
+      <span class="page__daynum">{dayNum}</span>
+      <span class="page__weekday">{weekday}</span>
+      <span class="page__today" hidden>Today</span>
+    </time>
+    <div class="page__content">
+      <p class="page__technique">{entry.technique}</p>
+      <h2 class="page__question" id={headingId}>{entry.question}</h2>
+      <p class="page__teaser">{entry.teaser}</p>
+      <a class="page__cta" href={entry.notebookHref} data-track="open_notebook" data-track-day={entry.date}>Open the notebook <Icon name="arrow-right" /></a>
+    </div>
+    <figure class="page__qr">
+      <div class="qr" role="img" aria-label={`QR code that opens the notebook for: ${entry.question}`} set:html={entry.qrSvg} />
+      <figcaption>Scan to run it</figcaption>
+    </figure>
+  </div>
+</article>

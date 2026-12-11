@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does tokenization work? · daily-run</title><meta name="description" content="Count, color and break tokens until spelling and arithmetic stop being mysterious.">
+<link rel="canonical" href="https://nitya.github.io/daily-run/notebooks/day-01-tokenization.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="your daily run">
+<meta property="og:title" content="How does tokenization work?"><meta property="og:description" content="Count, color and break tokens until spelling and arithmetic stop being mysterious.">
+<meta property="og:url" content="https://nitya.github.io/daily-run/notebooks/day-01-tokenization.html"><meta property="og:image" content="https://nitya.github.io/daily-run/social/day-01-tokenization-dark.png">
+<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027-01-01 · Tokenizer awareness · How does tokenization work?">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="How does tokenization work?">
+<meta name="twitter:description" content="Count, color and break tokens until spelling and arithmetic stop being mysterious."><meta name="twitter:image" content="https://nitya.github.io/daily-run/social/day-01-tokenization-dark.png">
+<meta name="twitter:image:alt" content="2027-01-01 · Tokenizer awareness · How does tokenization work?">
+<meta name="theme-color" content="#f5f8fc"><link rel="icon" href="/daily-run/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/daily-run/theme.css"><script src="/daily-run/theme.js"></script><script defer src="/daily-run/analytics.js"></script>
+<style>
+:root{--soft:var(--ink-soft);--card:var(--paper);--grad:var(--ai-grad);
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--heading:var(--font-sans)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.7 var(--font-sans)}
+a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{width:min(860px,100% - 2rem);margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--edge)}
+.top .theme-control{margin:0}
+.mark{font:700 1.5rem/1 var(--heading);text-decoration:none;color:var(--ink)}.mark b{background:var(--grad);color:#fff;border-radius:.16em;padding:0 .08em .04em;margin:0 .03em;font-weight:700}
+.mark span{margin-left:.2em;font-weight:400;color:var(--accent)}
+.back{font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}
+main{padding:1.5rem 0 3rem}
+.solution-banner{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 2rem}
+.jp-Cell{margin:1.25rem 0}
+.jp-MarkdownCell h1{font:700 clamp(2rem,6vw,3rem)/1.15 var(--heading);letter-spacing:-.025em;margin:.5rem 0 .75rem}
+.jp-MarkdownCell h2{font:650 1.6rem/1.3 var(--heading);margin:2.5rem 0 .5rem;padding-top:1rem;border-top:1px dashed var(--edge);scroll-margin-top:1rem}
+.jp-MarkdownCell h3{font:650 1.25rem/1.4 var(--heading)}
+.jp-MarkdownCell p,.jp-MarkdownCell li{max-width:68ch}
+.jp-MarkdownCell blockquote{margin:1rem 0;padding:.75rem 1rem;background:var(--card);border-left:4px solid var(--accent);border-radius:0 12px 12px 0}
+.jp-MarkdownCell code,.jp-MarkdownCell pre{font-family:var(--mono);font-size:.92em;background:var(--code-tint);border-radius:4px;padding:.05em .3em}
+.jp-InputArea,.jp-OutputArea{display:block}
+.jp-InputPrompt,.jp-OutputPrompt{display:none}
+.jp-CodeCell .jp-InputArea .highlight{background:#17212b;color:#f4f8fc;border-radius:14px 14px 0 0;padding:.9rem 1rem;overflow-x:auto}
+.jp-CodeCell .jp-InputArea pre{margin:0;font:0.86rem/1.55 var(--mono)}
+.jp-CodeCell .jp-OutputArea{background:var(--card);border:1px solid var(--edge);border-top:0;border-radius:0 0 14px 14px;padding:.75rem 1rem;overflow-x:auto}
+.jp-CodeCell .jp-OutputArea:empty{display:none}
+.jp-OutputArea pre{margin:0;font:0.86rem/1.5 var(--mono);white-space:pre-wrap}
+.jp-RenderedHTMLCommon table{border-collapse:collapse}
+.cell-tag{display:inline-block;font:600 .75rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin-bottom:.35rem}
+.pending{color:var(--accent);background:var(--code-tint);border-radius:6px;padding:.1rem .4rem}
+footer{border-top:1px solid var(--edge);padding:1.5rem 0 3rem;color:var(--soft);font-size:.95rem}
+footer ol{padding-left:1.25rem}
+.cooking{text-align:center;padding:4rem 0}.cooking h1{font:700 clamp(2rem,6vw,3rem)/1.2 var(--heading)}
+@media(max-width:540px){.top{flex-wrap:wrap}.top .theme-control{width:100%;margin:0}.jp-MarkdownCell h1{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion:no-preference){main{animation:in .5s cubic-bezier(.2,.9,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #FF4689 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #66D9EF } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #A6E22E } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */.highlight .err{background:none}</style></head>
+<body><div class="wrap">
+<header class="top"><a class="mark" href="/daily-run/" aria-label="daily-run home">d<b>ai</b>ly<span>run</span></a>
+<a class="back" href="/daily-run/?d=2027-01-01"><svg class="icon" aria-hidden="true"><use href="/daily-run/icons.svg#arrow-left"/></svg>&nbsp; Back to the calendar</a>
+<div class="theme-control" role="group" aria-label="Color theme">
+<button type="button" class="theme-option" data-theme-option="light" data-track="select_theme" data-track-theme="light" aria-pressed="false" title="Light mode"><svg class="icon" aria-hidden="true"><use href="/daily-run/icons.svg#sun"/></svg>Light</button>
+<button type="button" class="theme-option" data-theme-option="dark" data-track="select_theme" data-track-theme="dark" aria-pressed="false" title="Dark mode"><svg class="icon" aria-hidden="true"><use href="/daily-run/icons.svg#moon"/></svg>Dark</button>
+<button type="button" class="theme-option" data-theme-option="system" data-track="select_theme" data-track-theme="system" aria-pressed="true" title="Follow system theme"><svg class="icon" aria-hidden="true"><use href="/daily-run/icons.svg#desktop"/></svg>Auto</button>
+</div></header>
+<main><picture><source data-theme-image media="(prefers-color-scheme: dark)" srcset="/daily-run/social/day-01-tokenization-dark.png">
+<img class="solution-banner" src="/daily-run/social/day-01-tokenization.png" width="1200" height="630" alt="2027-01-01 · Tokenizer awareness · How does tokenization work?"></picture><div class="cell border-box-sizing text_cell rendered" id="cell-id=2d31a9fe"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h1 id="How-does-tokenization-work?">How does tokenization work?<a class="anchor-link" href="#How-does-tokenization-work?">¶</a></h1><p><strong>daily-run · run #01 · technique: tokenizer awareness</strong></p>
+<p>Models don't read letters, and they don't read words. They read <strong>tokens</strong>, and you pay for them in both <strong>cost</strong> and <strong>time</strong>.
+Today you'll <em>build</em> a real tokenizer, use it to <em>debug</em> three classic "the model is dumb" moments, and learn one spell that fixes them.</p>
+<blockquote>
+<p><strong>Two ways to use this notebook</strong></p>
+<ol>
+<li><strong>Read it.</strong> Every output below is saved from the author's run, so no model account is needed.</li>
+<li><strong>Run it.</strong> Fork the repo, copy <code>.env.example</code> to <code>.env</code> and set your Foundry endpoint, API key and model deployment (pay-as-you-go models), then run all cells.</li>
+</ol>
+</blockquote>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=30fca91c"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="1-%C2%B7-Predict-first">1 · Predict first<a class="anchor-link" href="#1-%C2%B7-Predict-first">¶</a></h2><p>Before building anything, make a guess. A common rule of thumb is <strong>one token per word</strong>. Write down your prediction for each sentence.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=82379781">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"The quick brown fox jumps over the lazy dog."</span><span class="p">,</span>
+    <span class="s2">"How many r's are in strawberry?"</span><span class="p">,</span>
+    <span class="s2">"What is 123456789 + 987654321?"</span><span class="p">,</span>
+    <span class="s2">"東京で一番おいしいラーメンはどこですか？"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> words  ←  </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>  9 words  ←  The quick brown fox jumps over the lazy dog.
+  6 words  ←  How many r's are in strawberry?
+  5 words  ←  What is 123456789 + 987654321?
+  1 words  ←  東京で一番おいしいラーメンはどこですか？
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=95873862"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="2-%C2%B7-Build-a-tokenizer-(with-a-real-vocabulary)">2 · Build a tokenizer (with a real vocabulary)<a class="anchor-link" href="#2-%C2%B7-Build-a-tokenizer-(with-a-real-vocabulary)">¶</a></h2><p>We'll load <strong>o200k_base</strong>, a real 200k-token vocabulary used by recent OpenAI models, and implement <strong>byte-pair encoding (BPE)</strong> ourselves in about 20 lines.
+The idea: start from raw bytes, then repeatedly merge the adjacent pair that the vocabulary ranks highest, until no merge applies.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=9d864656">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">base64</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"../_shared"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">run</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dr</span>  <span class="c1"># timed model calls + the run summary</span>
+
+<span class="n">cache</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../../.cache/o200k_base.tiktoken"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">cache</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">cache</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="s2">"https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken"</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+
+<span class="n">ranks</span> <span class="o">=</span> <span class="p">{</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">tok</span><span class="p">):</span> <span class="nb">int</span><span class="p">(</span><span class="n">rank</span><span class="p">)</span> <span class="k">for</span> <span class="n">tok</span><span class="p">,</span> <span class="n">rank</span> <span class="ow">in</span> <span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">cache</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">l</span><span class="p">)}</span>
+<span class="n">by_rank</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">:</span> <span class="n">b</span> <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ranks</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ranks</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tokens"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>Loaded 199,998 tokens
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=af4ce5f3">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Split text into word-ish pieces first. This is a simplified pre-tokenizer, so counts can differ</span>
+<span class="c1"># slightly from the production `tiktoken` library (especially for non-Latin scripts).</span>
+<span class="c1"># then run byte-pair merges inside each piece.</span>
+<span class="n">PRE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"'(?:[sdmt]|ll|ve|re)| ?[^\W\d_]+|\d{1,3}| ?[^\s\w]+[\r\n]*|\s+(?!\S)|\s+"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bpe</span><span class="p">(</span><span class="n">piece</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bytes</span><span class="p">([</span><span class="n">b</span><span class="p">])</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">piece</span><span class="p">]</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">ranks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">parts</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)),</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="n">rank</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rank</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">):</span>
+            <span class="k">break</span>
+        <span class="n">parts</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">parts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">parts</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">ranks</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">PRE</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">bpe</span><span class="p">(</span><span class="n">piece</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pieces</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">by_rank</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">)]</span>
+
+<span class="n">encode</span><span class="p">(</span><span class="s2">"hello world"</span><span class="p">),</span> <span class="n">pieces</span><span class="p">(</span><span class="s2">"hello world"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_text output_subarea output_execute_result">
+<pre>([24912, 2375], ['hello', ' world'])</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=5354e678">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTML</span><span class="p">,</span> <span class="n">display</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">chips</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Show each token as a chip, the same way the daily-run logo does."""</span>
+    <span class="n">tints</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#fde68a"</span><span class="p">,</span> <span class="s2">"#bfdbfe"</span><span class="p">,</span> <span class="s2">"#fbcfe8"</span><span class="p">,</span> <span class="s2">"#bbf7d0"</span><span class="p">,</span> <span class="s2">"#ddd6fe"</span><span class="p">]</span>
+    <span class="n">html</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'&lt;span style="background:</span><span class="si">{</span><span class="n">tints</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">tints</span><span class="p">)]</span><span class="si">}</span><span class="s1">;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;'</span>
+        <span class="sa">f</span><span class="s1">'font-family:ui-monospace,monospace;white-space:pre;display:inline-block"&gt;</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span><span class="w"> </span><span class="s2">"·"</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/span&gt;'</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pieces</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="sa">f</span><span class="s1">'&lt;div style="line-height:2"&gt;</span><span class="si">{</span><span class="n">html</span><span class="si">}</span><span class="s1"> &lt;b style="margin-left:8px"&gt;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))</span><span class="si">}</span><span class="s1"> tok&lt;/b&gt;&lt;/div&gt;'</span><span class="p">))</span>
+
+<span class="n">chips</span><span class="p">(</span><span class="s2">"daily-run: one question, one notebook, every day"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">daily</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">-</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">run</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">:</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·one</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·question</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">,</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·one</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·notebook</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">,</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·every</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·day</span> <b style="margin-left:8px">12 tok</b></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=3dc78a01"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="3-%C2%B7-Observe:-your-guess-vs.-the-tokenizer">3 · Observe: your guess vs. the tokenizer<a class="anchor-link" href="#3-%C2%B7-Observe:-your-guess-vs.-the-tokenizer">¶</a></h2>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=b87d84c2">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'words'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}{</span><span class="s1">'tokens'</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2">   sentence"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}{</span><span class="nb">len</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">:</span>
+    <span class="n">chips</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre> words  tokens   sentence
+     9      10   The quick brown fox jumps over the lazy dog.
+     6       8   How many r's are in strawberry?
+     5      12   What is 123456789 + 987654321?
+     1      17   東京で一番おいしいラーメンはどこですか？
+</pre>
+</div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">The</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·quick</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·brown</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·fox</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·jumps</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·over</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·the</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·lazy</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·dog</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">.</span> <b style="margin-left:8px">10 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">How</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·many</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·r</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">'s</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·are</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·in</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·strawberry</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">?</span> <b style="margin-left:8px">8 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">What</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·is</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">123</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">456</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">789</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·+</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">987</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">654</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">321</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">?</span> <b style="margin-left:8px">12 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">東京</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">で</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">一</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">番</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">お</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">い</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">しい</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">ラ</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">ー�</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">�</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">ン</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">は</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">ど</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">こ</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">です</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">か</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">？</span> <b style="margin-left:8px">17 tok</b></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=d22b6928"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="4-%C2%B7-Debug-three-%22the-model-is-dumb%22-moments">4 · Debug three "the model is dumb" moments<a class="anchor-link" href="#4-%C2%B7-Debug-three-%22the-model-is-dumb%22-moments">¶</a></h2><p>Each of these is a famous failure. Look at the chips and form a hypothesis <em>before</em> reading the explanation.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=cc2c4981">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">chips</span><span class="p">(</span><span class="s2">"strawberry"</span><span class="p">)</span>
+<span class="n">chips</span><span class="p">(</span><span class="s2">" strawberry"</span><span class="p">)</span>
+<span class="n">chips</span><span class="p">(</span><span class="s2">"123456789 + 987654321"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">st</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">raw</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">berry</span> <b style="margin-left:8px">3 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·strawberry</span> <b style="margin-left:8px">1 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">123</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">456</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">789</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·+</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">987</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">654</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">321</span> <b style="margin-left:8px">8 tok</b></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=ae47d9c6"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><strong>Bug 1 · Counting letters.</strong> The model never sees <code>s-t-r-a-w-b-e-r-r-y</code>. It sees a few multi-letter chunks, so "how many r's?" asks it to count characters inside units it can't open.</p>
+<p><strong>Bug 2 · A leading space changes everything.</strong> On its own, <code>strawberry</code> is three chunks, but <code> strawberry</code> (with the space it has mid-sentence) is a <em>single</em> token. The same word can look completely different to the model depending on what comes before it.</p>
+<p><strong>Bug 3 · Arithmetic on long numbers.</strong> Digits are grouped in chunks of up to three, so column-by-column addition is not how the model sees the problem.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=c7c595a4">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Same meaning, very different token bills</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Where is the best ramen in Tokyo?"</span><span class="p">,</span> <span class="n">sentences</span><span class="p">[</span><span class="mi">3</span><span class="p">]]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> tok · </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> chars · </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> tok/char  </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre>  8 tok ·  33 chars · 0.24 tok/char  Where is the best ramen in Tokyo?
+ 17 tok ·  20 chars · 0.85 tok/char  東京で一番おいしいラーメンはどこですか？
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=77edc02b"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="5-%C2%B7-The-spell:-make-the-tokens-match-the-task">5 · The spell: make the tokens match the task<a class="anchor-link" href="#5-%C2%B7-The-spell:-make-the-tokens-match-the-task">¶</a></h2><p>If the task is about <strong>letters</strong>, give the model <strong>letters</strong>. Separating characters turns each one into its own token, so the model can actually count.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=78dbdd06">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">chips</span><span class="p">(</span><span class="s2">"strawberry"</span><span class="p">)</span>
+<span class="n">chips</span><span class="p">(</span><span class="s2">"s t r a w b e r r y"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">st</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">raw</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">berry</span> <b style="margin-left:8px">3 tok</b></div></div>
+</div>
+<div class="output_area">
+<div class="output_html rendered_html output_subarea"><div style="line-height:2"><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">s</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·t</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·r</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·a</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·w</span><span style="background:#fde68a;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·b</span><span style="background:#bfdbfe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·e</span><span style="background:#fbcfe8;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·r</span><span style="background:#bbf7d0;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·r</span><span style="background:#ddd6fe;color:#1b1a17;border-radius:4px;padding:1px 3px;margin:1px;font-family:ui-monospace,monospace;white-space:pre;display:inline-block">·y</span> <b style="margin-left:8px">10 tok</b></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=1d84d116">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">naive</span> <span class="o">=</span> <span class="n">dr</span><span class="o">.</span><span class="n">chat</span><span class="p">(</span><span class="s2">"How many times does the letter r appear in strawberry? Answer with a number."</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"naive"</span><span class="p">)</span>
+<span class="n">spelled</span> <span class="o">=</span> <span class="n">dr</span><span class="o">.</span><span class="n">chat</span><span class="p">(</span>
+    <span class="s2">"Spell the word strawberry one letter per line, numbering each line, then count the lines that contain r. "</span>
+    <span class="s2">"Finish with: ANSWER: &lt;number&gt;"</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">"token-aware"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="n">naive</span><span class="p">,</span> <span class="n">spelled</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">r</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--- </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">label</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">seconds</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s, </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">output_tokens</span><span class="si">}</span><span class="s2"> output tokens)</span><span class="se">\n</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre><span class="pending">⏸ pending</span>  No Foundry configuration found. Copy .env.example to .env and set your deployment,
+   or just read the author's saved outputs below.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=debfd3fd"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="6-%C2%B7-The-author's-run:-tokens-%C2%B7-time-%C2%B7-cost">6 · The author's run: tokens · time · cost<a class="anchor-link" href="#6-%C2%B7-The-author's-run:-tokens-%C2%B7-time-%C2%B7-cost">¶</a></h2><p>Every daily-run ends with the same receipt. Better answers aren't free: notice how the spell trades <strong>more output tokens and time</strong> for correctness.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=325d24b9">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">dr</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="output_wrapper">
+<div class="output">
+<div class="output_area">
+<div class="output_subarea output_stream output_stdout output_text">
+<pre><span class="pending">⏸ pending</span>  Pending author run: this table fills in when the notebook is executed against Foundry.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=32fc9afd"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h2 id="7-%C2%B7-Your-turn">7 · Your turn<a class="anchor-link" href="#7-%C2%B7-Your-turn">¶</a></h2><p>Pick a word, number, or sentence in another language you think will split strangely.
+<strong>Predict</strong> the token count, run <code>chips(...)</code>, then try a prompt that changes how the model sees it.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=e17cd947">
+<div class="input">
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># chips("...")</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=3badc046"><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="Takeaway">Takeaway<a class="anchor-link" href="#Takeaway">¶</a></h3><p><strong>When a model fails at something "easy," look at the tokens.</strong> Reshape the input so the units match the task, and measure what it costs you in tokens and time.</p>
+</div>
+</div>
+</div>
+</main>
+<footer><h2>Run it yourself</h2><ol>
+<li>Fork <a href="https://github.com/nitya/daily-run">nitya/daily-run</a> and open it locally or in a codespace.</li>
+<li>Copy <code>.env.example</code> to <code>.env</code> and set your Foundry endpoint, API key and model deployment. Model calls use pay-as-you-go billing.</li>
+<li>Open this challenge's notebook, run all cells, then make the <b>Your turn</b> cell your own.</li></ol></footer>
+</div></body></html>

@@ -1,0 +1,32 @@
+{
+  "slug": "trial",
+  "title": "daily-run · trial week",
+  "description": "Make every day count. Build model habits, one run at a time.",
+  "template": "default",
+  "entries": [
+    {
+      "id": "day-01-tokenization",
+      "date": "2027-01-01",
+      "question": "How does tokenization work?",
+      "teaser": "Count, color and break tokens until spelling and arithmetic stop being mysterious.",
+      "technique": "Tokenizer awareness",
+      "notebook": "day-01-tokenization"
+    },
+    {
+      "id": "day-02-sweater",
+      "date": "2027-01-02",
+      "question": "Can AI design a sweater?",
+      "teaser": "Turn a cozy description into a knit-ready pixel pattern with structured outputs.",
+      "technique": "Structured outputs",
+      "notebook": "day-02-sweater"
+    },
+    {
+      "id": "day-03-sampling",
+      "date": "2027-01-03",
+      "question": "Why does the same prompt give different answers?",
+      "teaser": "Turn the temperature dial and watch the model's dice roll in real time.",
+      "technique": "Sampling controls",
+      "notebook": "day-03-sampling"
+    }
+  ]
+}

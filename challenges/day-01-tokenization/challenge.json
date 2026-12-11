@@ -1,0 +1,6 @@
+{
+  "id": "day-01-tokenization",
+  "question": "How does tokenization work?",
+  "technique": "Tokenizer awareness",
+  "teaser": "Count, color and break tokens until spelling and arithmetic stop being mysterious."
+}

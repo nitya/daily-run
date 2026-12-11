@@ -1,0 +1,59 @@
+:root {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+  --bg: #f5f8fc;
+  --paper: #ffffff;
+  --ink: #17212b;
+  --ink-soft: #485768;
+  --accent: #0067b8;
+  --accent-deep: #005a9e;
+  --on-accent: #ffffff;
+  --lavender: #9dc9e8;
+  --edge: #cddbe7;
+  --code-tint: #e8f3fc;
+  --dot: rgb(0 120 212 / .09);
+  --ai-grad: linear-gradient(120deg, #0067b8, #0078d4);
+  --number-grad: linear-gradient(160deg, #0078d4 30%, #006b3c 100%);
+  --brand-strip: linear-gradient(90deg, #f25022 0 25%, #7fba00 25% 50%, #00a4ef 50% 75%, #ffb900 75%);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101820;
+  --paper: #1b2835;
+  --ink: #f4f8fc;
+  --ink-soft: #b8cbdc;
+  --accent: #66c6ff;
+  --accent-deep: #9ddcff;
+  --on-accent: #102231;
+  --lavender: #427899;
+  --edge: #3a5267;
+  --code-tint: #263d50;
+  --dot: rgb(102 198 255 / .12);
+  --number-grad: linear-gradient(160deg, #50c8ff 30%, #b4e83c 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #101820;
+    --paper: #1b2835;
+    --ink: #f4f8fc;
+    --ink-soft: #b8cbdc;
+    --accent: #66c6ff;
+    --accent-deep: #9ddcff;
+    --on-accent: #102231;
+    --lavender: #427899;
+    --edge: #3a5267;
+    --code-tint: #263d50;
+    --dot: rgb(102 198 255 / .12);
+    --number-grad: linear-gradient(160deg, #50c8ff 30%, #b4e83c 100%);
+  }
+}
+.icon { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; fill: currentColor; vertical-align: -.125em; }
+.theme-control { display: flex; justify-content: flex-end; align-items: center; gap: .25rem; margin-bottom: 1.25rem; font: 600 .8rem/1.5 var(--font-sans); color: var(--ink-soft); }
+.theme-option { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-width: 44px; min-height: 44px; padding: .5rem .75rem; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink-soft); font: inherit; cursor: pointer; transition: background .18s, transform .18s; }
+.theme-option[aria-pressed="true"] { background: var(--paper); border-color: var(--edge); color: var(--accent); box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
+.theme-option:hover { background: var(--code-tint); }
+.theme-option:active { transform: scale(.96); }
+.theme-option:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media(prefers-reduced-motion:reduce){.theme-option{transition:none}}
+html:not(.js) .theme-control { display: none; }

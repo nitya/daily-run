@@ -1,0 +1,7 @@
+---
+interface Props { as?: 'h1' | 'p'; your?: boolean }
+const { as: Tag = 'h1', your = false } = Astro.props;
+---
+<Tag class="wordmark" aria-label={your ? 'your daily run' : 'daily run'}>
+  <span aria-hidden="true">{your && <span class="wordmark__your">your</span>}d<span class="wordmark__ai">ai</span>ly<span class="wordmark__run">run</span></span>
+</Tag>
