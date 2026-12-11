@@ -1,4 +1,6 @@
-# your daily run
+# ![your daily run](brand/readme-banner.svg)
+
+> **Repository in progress.** The calendar and notebooks are still taking shape.
 
 **Be a model learner. Build the habit.**
 

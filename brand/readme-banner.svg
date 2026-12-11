@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title description">
+  <title id="title">your daily run</title>
+  <desc id="description">A dark desk calendar with colorful binding, open to January 1.</desc>
+  <defs>
+    <linearGradient id="strip">
+      <stop offset="0" stop-color="#f25022"/>
+      <stop offset=".25" stop-color="#f25022"/>
+      <stop offset=".25" stop-color="#7fba00"/>
+      <stop offset=".5" stop-color="#7fba00"/>
+      <stop offset=".5" stop-color="#00a4ef"/>
+      <stop offset=".75" stop-color="#00a4ef"/>
+      <stop offset=".75" stop-color="#ffb900"/>
+      <stop offset="1" stop-color="#ffb900"/>
+    </linearGradient>
+    <pattern id="paper" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1" fill="#365064"/>
+    </pattern>
+    <path id="coils" d="M92 29v39 M219 29v39 M346 29v39 M473 29v39 M600 29v39 M727 29v39 M854 29v39 M981 29v39 M1108 29v39"/>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="#101820"/>
+  <rect x="25" y="46" width="1150" height="252" rx="20" fill="#3a5267"/>
+  <rect x="25" y="40" width="1150" height="252" rx="20" fill="#1b2835"/>
+  <rect x="25" y="40" width="1150" height="252" rx="20" fill="url(#paper)"/>
+  <rect x="45" y="40" width="1110" height="16" rx="4" fill="url(#strip)"/>
+  <use href="#coils" stroke="#9291b0" stroke-width="10" stroke-linecap="round"/>
+  <use href="#coils" transform="translate(-2)" stroke="#f4f8fc" stroke-width="2" stroke-linecap="round"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="74" y="98" width="162" height="150" rx="14" fill="#101820" stroke="#3a5267"/>
+    <path d="M88 98h134a14 14 0 0 1 14 14v24H74v-24a14 14 0 0 1 14-14Z" fill="#ffb900"/>
+    <text x="155" y="124" text-anchor="middle" fill="#17212b" font-size="18" font-weight="750" letter-spacing="3">JAN</text>
+    <text x="155" y="219" text-anchor="middle" fill="#66c6ff" font-size="80" font-weight="750">01</text>
+    <text x="286" y="121" fill="#66c6ff" font-size="19" font-weight="700" letter-spacing="3">DAILY AI PRACTICE</text>
+    <text x="282" y="201" fill="#f4f8fc" font-size="80" font-weight="750" letter-spacing="-2">your d<tspan fill="#66c6ff">ai</tspan>ly run</text>
+    <text x="286" y="244" fill="#b8cbdc" font-size="27">Flip the page. Try the notebook.</text>
+  </g>
+</svg>
