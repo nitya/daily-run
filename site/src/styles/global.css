@@ -52,7 +52,7 @@ a { color: inherit; }
   margin: 0 .03em;
   animation: ai-in .7s cubic-bezier(.2, .9, .2, 1) .15s both;
 }
-.wordmark__your { margin-right: .22em; font-weight: 400; color: var(--ink-soft); }
+.wordmark__article { margin-right: .22em; font-weight: 400; color: var(--ink-soft); }
 .wordmark__run { margin-left: .22em; font-weight: 400; color: var(--accent); }
 .tagline { margin: .6rem 0 0; color: var(--ink-soft); font-size: clamp(1rem, 2.2vw, 1.15rem); }
 

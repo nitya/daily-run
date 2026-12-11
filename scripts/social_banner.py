@@ -97,7 +97,7 @@ def render_banner(entry: dict, run: int, target: Path, *, dark: bool = False) ->
     for i, line in enumerate(lines):
         draw.text((326, 264 + i * line_height), line, font=face, fill=ink)
     draw.line((62, 521, 1138, 521), fill=edge, width=2)
-    draw.text((62, 547), "your daily run", font=font(27, display=True), fill=ink)
+    draw.text((62, 547), "the daily run", font=font(27, display=True), fill=ink)
     quip = entry.get("bannerQuip")
     quip_face = font(22)
     if not isinstance(quip, str) or not quip.strip() or len(quip.splitlines()) != 1:

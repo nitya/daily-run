@@ -63,7 +63,7 @@ def page(title: str, description: str, body: str, back: str, slug: str, banner_a
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · daily-run</title><meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{escape(canonical)}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="your daily run">
+<meta property="og:type" content="article"><meta property="og:site_name" content="the daily run">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}">
 <meta property="og:url" content="{escape(canonical)}"><meta property="og:image" content="{escape(share_banner)}">
 <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -134,7 +134,7 @@ def publish() -> None:
         if warm_up:
             target = SITE / "public" / "warm-ups"
             target.mkdir(parents=True, exist_ok=True)
-            body = f'<section class="cooking"><p class="cell-tag">Warm-ups for your daily run</p><h1>{html.escape(entry["question"])}</h1><p>Episode recap coming soon.</p></section>'
+            body = f'<section class="cooking"><p class="cell-tag">Warm-ups for the daily run</p><h1>{html.escape(entry["question"])}</h1><p>Episode recap coming soon.</p></section>'
         else:
             target = OUT
             body = f'<section class="cooking"><p class="cell-tag">still cooking</p><h1>This run is still in the oven.</h1><p>The notebook for this day will be published soon. Check back on {date}.</p></section>'

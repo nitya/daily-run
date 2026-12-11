@@ -21,7 +21,7 @@ const posts = [...publishedPosts(entries).values()].map(({ date, question, noteb
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Browse the calendar · your daily run</title>
+    <title>Browse the calendar · the daily run</title>
     <meta name="description" content="Explore published daily-run posts by month or year." />
     <link rel="canonical" href={new URL(`${base}calendar/`, site).href} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
@@ -32,7 +32,7 @@ const posts = [...publishedPosts(entries).values()].map(({ date, question, noteb
   <body>
     <div class="shell browse-shell">
       <div class="page-tools">
-        <a class="calendar-shortcut" href={base} data-desk-link aria-label="Back to your daily run home" title="Back to your daily run"><Icon name="home" /></a>
+        <a class="calendar-shortcut" href={base} data-desk-link aria-label="Back to the daily run home" title="Back to the daily run"><Icon name="home" /></a>
         <div class="theme-control" role="group" aria-label="Color theme">
           <button type="button" class="theme-option" data-theme-option="light" aria-pressed="false" title="Light mode"><Icon name="sun" />Light</button>
           <button type="button" class="theme-option" data-theme-option="dark" aria-pressed="false" title="Dark mode"><Icon name="moon" />Dark</button>
@@ -40,7 +40,7 @@ const posts = [...publishedPosts(entries).values()].map(({ date, question, noteb
         </div>
       </div>
       <header class="masthead">
-        <a class="masthead__home" href={base} data-desk-link aria-label="your daily run home"><Wordmark as="p" your /></a>
+        <a class="masthead__home" href={base} data-desk-link aria-label="the daily run home"><Wordmark as="p" the /></a>
         <p class="tagline">Build model habits. Gain token skills.</p>
       </header>
       <main class="browse" data-posts={JSON.stringify(posts)}>

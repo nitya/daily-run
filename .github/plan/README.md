@@ -1,6 +1,6 @@
 # Planning notes
 
-Working notes for **your daily run**. The repository README stays short; details
+Working notes for **the daily run**. The repository README stays short; details
 live here.
 
 - [roadmap.md](roadmap.md): current status, what's next, and ideas under consideration
